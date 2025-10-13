@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Low Stock Report{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Low Stock Report</h1>
+        <div>
+            {# Export CSV button for Low Stock #}
+            <a href="{% url 'inventory:inventory-export' %}" class="btn btn-success">Export Inventory CSV</a>
+        </div>
+    </div>
+
+    <p>Showing items with quantity less than or equal to {{ threshold }}.</p>
+
+    {# Search Form #}
+    <form method="get" class="mb-4 p-3 border rounded bg-light">
+        <div class="row">
+            <div class="col-md-8 mb-2">
+                <input type="text" name="q" class="form-control" placeholder="Search by Medicine, SKU, Lot No..." value="{{ current_search_query }}">
+            </div>
+            <div class="col-md-4 mb-2">
+                <button type="submit" class="btn btn-primary mr-2">Search</button>
+                <a href="{% url 'reports:low-stock-report' %}" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Lot Number</th>
+                <th>Expiry Date</th>
+                <th>Quantity</th>
+                <th>Selling Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in low_stock_items %}
+                <tr class="table-warning">
+                    <td>{{ item.medicine.name }} ({{ item.medicine.brand }})</td>
+                    <td>{{ item.lot_number }}</td>
+                    <td>{{ item.expiry_date }}</td>
+                    <td>{{ item.quantity|floatformat:2 }}</td>
+                    <td>{{ item.selling_price|floatformat:2 }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No items are currently low on stock.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'reports:report-dashboard' %}" class="btn btn-secondary">Back to Reports Dashboard</a>
+{% endblock %}

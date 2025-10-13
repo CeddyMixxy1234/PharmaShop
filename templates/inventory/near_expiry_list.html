@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}Near Expiry Stock{% endblock %}
+
+{% block content %}
+    <h1>Near Expiry Stock</h1>
+    <p>Showing items expiring within the next 60 days.</p>
+    <a href="{% url 'inventory:inventory-list' %}" class="btn btn-secondary mb-3">Back to Full Inventory</a>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Lot Number</th>
+                <th>Quantity</th>
+                <th>Expiry Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in inventory_items %}
+                <tr class="table-danger">
+                    <td>{{ item.medicine }}</td>
+                    <td>{{ item.lot_number }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.expiry_date }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4">No items are currently near expiry.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

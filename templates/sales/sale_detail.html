@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Sale {{ sale.invoice_number }}{% endblock %}
+
+{% block content %}
+    <h1>Sale Details: {{ sale.invoice_number }}</h1>
+    <p><strong>Date:</strong> {{ sale.date }}</p>
+    <p><strong>Sold By:</strong> {{ sale.sold_by.username }}</p>
+    <p><strong>Payment Method:</strong> {{ sale.get_payment_method_display }}</p>
+    <p><strong>Total Amount:</strong> {{ sale.total_amount }}</p>
+
+    <h2>Items Sold</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Medicine</th>
+                <th>Batch</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sale.items.all %}
+                <tr>
+                    <td>{{ item.medicine.name }}</td>
+                    <td>{{ item.batch.lot_number|default:"N/A" }} (Exp: {{ item.batch.expiry_date|default:"N/A" }})</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.unit_price }}</td>
+                    <td>{{ item.subtotal }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No items in this sale.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{% url 'sales:sale-list' %}" class="btn btn-secondary">Back to Sales List</a>
+{% endblock %}

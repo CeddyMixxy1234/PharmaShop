@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Medicines{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Medicines</h1>
+        <div>
+            {% if user.userprofile.role == 'ADMIN' or user.userprofile.role == 'MANAGER' %}
+                <a href="{% url 'medicines:medicine-import' %}" class="btn btn-info mr-2">Import CSV</a>
+                <a href="{% url 'medicines:medicine-export' %}" class="btn btn-success mr-2">Export CSV</a>
+                <a href="{% url 'medicines:medicine-create' %}" class="btn btn-primary">Add Medicine</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Search and Filter Form #}
+    <form method="get" class="mb-4 p-3 border rounded bg-light">
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <input type="text" name="q" class="form-control" placeholder="Search by Name, Brand, SKU..." value="{{ current_search_query }}">
+            </div>
+            <div class="col-md-3 mb-2">
+                <select name="category" class="form-control">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {% if current_category|stringformat:"s" == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3 mb-2">
+                <select name="manufacturer" class="form-control">
+                    <option value="">All Manufacturers</option>
+                    {% for manufacturer in manufacturers %}
+                        <option value="{{ manufacturer.id }}" {% if current_manufacturer|stringformat:"s" == manufacturer.id|stringformat:"s" %}selected{% endif %}>{{ manufacturer.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 mb-2">
+                <select name="form_type" class="form-control">
+                    <option value="">All Forms</option>
+                    {% for form_value, form_label in forms %}
+                        <option value="{{ form_value }}" {% if current_form_type == form_value %}selected{% endif %}>{{ form_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="is_active" value="true" id="isActiveCheck" {% if current_is_active == 'true' %}checked{% endif %}>
+                    <label class="form-check-label" for="isActiveCheck">
+                        Show Active Only
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-8 text-right">
+                <button type="submit" class="btn btn-primary mr-2">Apply Filters</button>
+                <a href="{% url 'medicines:medicine-list' %}" class="btn btn-secondary">Reset Filters</a>
+            </div>
+        </div>
+    </form>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Brand</th>
+                <th>SKU</th>
+                <th>Form</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for medicine in medicines %}
+                <tr>
+                    <td>{{ medicine.name }}</td>
+                    <td>{{ medicine.brand }}</td>
+                    <td>{{ medicine.sku }}</td>
+                    <td>{{ medicine.get_form_display }}</td>
+                    <td>
+                        <a href="{% url 'medicines:medicine-detail' medicine.pk %}" class="btn btn-sm btn-info">View</a>
+                        {% if user.userprofile.role == 'ADMIN' or user.userprofile.role == 'MANAGER' %}
+                            <a href="{% url 'medicines:medicine-update' medicine.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                        {% endif %}
+                        {% if user.userprofile.role == 'ADMIN' %}
+                            <a href="{% url 'medicines:medicine-delete' medicine.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5">No medicines found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

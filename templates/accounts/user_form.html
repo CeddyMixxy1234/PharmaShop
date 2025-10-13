@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if object %}Edit User{% else %}Add User{% endif %}{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-6 col-xl-5"> {# Made the container narrower on large screens #}
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="font-weight-light my-2">{% if object %}Edit User: {{ object.username }}{% else %}Add New User{% endif %}</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger" role="alert">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        {% for field in form %}
+                            {# Exclude password fields for update form, and handle them separately for create form #}
+                            {% if field.name == 'password' or field.name == 'password2' %}
+                                {% if not object %} {# Only show password fields for create form #}
+                                    <div class="form-group mb-3">
+                                        <label class="small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                        {% if field.errors %}
+                                            <div class="invalid-feedback d-block">{% for error in field.errors %}{{ error }}{% endfor %}</div>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="form-group mb-3">
+                                    <label class="small mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <div class="invalid-feedback d-block">{% for error in field.errors %}{{ error }}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endfor %}
+
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg mr-2">Save User</button>
+                            <a href="{% url 'accounts:user-list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales Report{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>{{ report_title }}</h1>
+        <div>
+            <a href="{% url 'sales:sale-export-csv' %}" class="btn btn-success">Export All Sales CSV</a>
+        </div>
+    </div>
+
+    {# Period Filter Buttons #}
+    <div class="mb-4">
+        <a href="{% url 'reports:daily-sales-report' %}?period=daily" class="btn {% if current_period == 'daily' %}btn-primary{% else %}btn-outline-primary{% endif %}">Daily</a>
+        <a href="{% url 'reports:daily-sales-report' %}?period=weekly" class="btn {% if current_period == 'weekly' %}btn-primary{% else %}btn-outline-primary{% endif %}">Weekly</a>
+        <a href="{% url 'reports:daily-sales-report' %}?period=monthly" class="btn {% if current_period == 'monthly' %}btn-primary{% else %}btn-outline-primary{% endif %}">Monthly</a>
+    </div>
+
+    {# Search and Filter Form #}
+    <form method="get" class="mb-4 p-3 border rounded bg-light">
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <input type="text" name="q" class="form-control" placeholder="Search by Invoice No, Sold By..." value="{{ current_search_query }}">
+            </div>
+            <div class="col-md-4 mb-2">
+                <select name="payment_method" class="form-control">
+                    <option value="">All Payment Methods</option>
+                    {% for method_value, method_label in payment_methods %}
+                        <option value="{{ method_value }}" {% if current_payment_method == method_value %}selected{% endif %}>{{ method_label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 mb-2">
+                <div class="input-group">
+                    <input type="date" name="start_date" class="form-control" title="Start Date" value="{{ start_date }}">
+                    <input type="date" name="end_date" class="form-control" title="End Date" value="{{ end_date }}">
+                </div>
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-12 text-right">
+                <button type="submit" class="btn btn-primary mr-2">Apply Filters</button>
+                <a href="{% url 'reports:daily-sales-report' %}" class="btn btn-secondary">Reset All</a>
+            </div>
+        </div>
+    </form>
+
+    <p><strong>Total Sales Amount for Period: GHS {{ total_sales_amount|floatformat:2 }}</strong></p>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Time</th>
+                            <th>Sold By</th>
+                            <th>Payment Method</th>
+                            <th>Total Amount</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in sales %}
+                            <tr>
+                                <td>{{ sale.invoice_number }}</td>
+                                <td>{{ sale.date|time:"H:i" }}</td>
+                                <td>{{ sale.sold_by.username }}</td>
+                                <td>{{ sale.get_payment_method_display }}</td>
+                                <td>{{ sale.total_amount|floatformat:2 }}</td>
+                                <td><a href="{% url 'sales:sale-detail' sale.pk %}" class="btn btn-sm btn-info">View</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No sales recorded for this period.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <a href="{% url 'reports:report-dashboard' %}" class="btn btn-secondary">Back to Reports Dashboard</a>
+{% endblock %}

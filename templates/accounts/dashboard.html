@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+    <h2 class="mb-3">Quick Overview</h2>
+    <div class="row mb-4">
+        {# Daily Sales #}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white bg-success shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-0">Daily Sales</h5>
+                    <p class="card-text display-4">GHS {{ daily_sales|floatformat:2 }}</p>
+                    <a href="{% url 'reports:daily-sales-report' %}" class="text-white stretched-link">View Details &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        {# Low Stock #}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white bg-warning shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-0">Low Stock Items</h5>
+                    <p class="card-text display-4">{{ low_stock_count }}</p>
+                    <a href="{% url 'reports:low-stock-report' %}" class="text-white stretched-link">View Details &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        {# Near Expiry #}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white bg-danger shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-0">Near Expiry Items</h5>
+                    <p class="card-text display-4">{{ near_expiry_count }}</p>
+                    <a href="{% url 'reports:near-expiry-report' %}" class="text-white stretched-link">View Details &rarr;</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="mb-3">Sales Analytics</h2>
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">Daily Sales Trend (Last 30 Days)</div>
+                <div class="card-body">
+                    <canvas id="dailySalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">Monthly Sales (Last 12 Months)</div>
+                <div class="card-body">
+                    <canvas id="monthlySalesChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $.ajax({
+        url: "{% url 'reports:sales-chart-data' %}",
+        success: function(data) {
+            // Daily Sales Chart
+            var dailyCtx = document.getElementById('dailySalesChart').getContext('2d');
+            var dailySalesChart = new Chart(dailyCtx, {
+                type: 'line',
+                data: {
+                    labels: data.daily_sales.labels,
+                    datasets: [{
+                        label: 'Daily Sales (GHS)',
+                        data: data.daily_sales.data,
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Monthly Sales Chart
+            var monthlyCtx = document.getElementById('monthlySalesChart').getContext('2d');
+            var monthlySalesChart = new Chart(monthlyCtx, {
+                type: 'bar',
+                data: {
+                    labels: data.monthly_sales.labels,
+                    datasets: [{
+                        label: 'Monthly Sales (GHS)',
+                        data: data.monthly_sales.data,
+                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    });
+});
+</script>
+{% endblock %}

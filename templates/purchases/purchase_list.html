@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Purchases{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Purchases</h1>
+        <div>
+            {% if user.userprofile.role == 'ADMIN' or user.userprofile.role == 'MANAGER' %}
+                <a href="{% url 'purchases:purchase-import' %}" class="btn btn-info mr-2">Import CSV</a>
+                <a href="{% url 'purchases:purchase-export' %}" class="btn btn-success mr-2">Export CSV</a>
+                <a href="{% url 'purchases:purchase-create' %}" class="btn btn-primary">Record New Purchase</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Search and Filter Form #}
+    <form method="get" class="mb-4 p-3 border rounded bg-light">
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <input type="text" name="q" class="form-control" placeholder="Search by Invoice No, Supplier..." value="{{ current_search_query }}">
+            </div>
+            <div class="col-md-4 mb-2">
+                <select name="supplier" class="form-control">
+                    <option value="">All Suppliers</option>
+                    {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}" {% if current_supplier|stringformat:"s" == supplier.id|stringformat:"s" %}selected{% endif %}>{{ supplier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 mb-2">
+                <input type="date" name="min_date" class="form-control" title="Min Purchase Date" value="{{ current_min_date }}">
+            </div>
+        </div>
+        <div class="row mt-2">
+            <div class="col-md-4 mb-2">
+                <input type="date" name="max_date" class="form-control" title="Max Purchase Date" value="{{ current_max_date }}">
+            </div>
+            <div class="col-md-8 text-right">
+                <button type="submit" class="btn btn-primary mr-2">Apply Filters</button>
+                <a href="{% url 'purchases:purchase-list' %}" class="btn btn-secondary">Reset Filters</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Supplier</th>
+                            <th>Purchase Date</th>
+                            <th>Total Amount</th>
+                            <th>Received By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in purchases %}
+                            <tr>
+                                <td>{{ purchase.invoice_number }}</td>
+                                <td>{{ purchase.supplier.name }}</td>
+                                <td>{{ purchase.purchase_date }}</td>
+                                <td>{{ purchase.total_amount|floatformat:2 }}</td>
+                                <td>{{ purchase.received_by.username }}</td>
+                                <td>
+                                    <a href="{% url 'purchases:purchase-detail' purchase.pk %}" class="btn btn-sm btn-info">View</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No purchase history found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <nav aria-label="Page navigation example">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><a class="page-link" href="#">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</a></li>
+            {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+{% endblock %}

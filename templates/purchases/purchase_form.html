@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Record New Purchase{% endblock %}
+
+{% block content %}
+    <h1>Record New Purchase</h1>
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" id="purchase-form">
+        {% csrf_token %}
+        <div class="card mb-3">
+            <div class="card-header">Purchase Details</div>
+            <div class="card-body">
+                {{ form.as_p }}
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-header">Purchase Items</div>
+            <div class="card-body">
+                <div id="formset-container">
+                    {{ formset.management_form }}
+                    {% for item_form in formset %}
+                        <div class="formset-row mb-3 p-3 border rounded bg-light">
+                            <h4>Item {{ forloop.counter }}</h4>
+                            {% for field in item_form %}
+                                <div class="form-group">
+                                    {{ field.label_tag }}
+                                    {{ field }}
+                                    {% if field.errors %}
+                                        <div class="text-danger">{% for error in field.errors %}{{ error }}{% endfor %}</div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                            {% if item_form.instance.pk %}
+                                {{ item_form.DELETE }}
+                                <label for="{{ item_form.DELETE.id_for_label }}">Remove</label>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-success" id="add-item">Add Another Item</button>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Complete Purchase</button>
+        <a href="{% url 'purchases:purchase-list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            function updateElementIndex(el, prefix, ndx) {
+                var id_regex = new RegExp('(' + prefix + '-\d+-)|(' + prefix + '__prefix__-)');
+                var replacement = prefix + '-' + ndx + '-';
+                if ($(el).attr("for")) {
+                    $(el).attr("for", $(el).attr("for").replace(id_regex, replacement));
+                }
+                if (el.id) {
+                    el.id = el.id.replace(id_regex, replacement);
+                }
+                if (el.name) {
+                    el.name = el.name.replace(id_regex, replacement);
+                }
+            }
+
+            function addForm(prefix, emptyFormHtml) {
+                var totalForms = $('#id_' + prefix + '-TOTAL_FORMS');
+                var currentForms = parseInt(totalForms.val());
+                var newForm = emptyFormHtml.replace(/__prefix__/g, currentForms);
+                $('#formset-container').append(newForm);
+                totalForms.val(currentForms + 1);
+            }
+
+            var emptyFormHtml = `
+                <div class="formset-row mb-3 p-3 border rounded bg-light">
+                    <h4>Item __prefix__</h4>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-medicine">Medicine:</label>
+                        <select name="purchaseitem_set-__prefix__-medicine" class="form-control" id="id_purchaseitem_set-__prefix__-medicine">
+                            <option value="">Select Medicine</option>
+                            {% for medicine in medicines %}
+                                <option value="{{ medicine.id }}">{{ medicine.name }} ({{ medicine.brand }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-quantity">Quantity:</label>
+                        <input type="number" name="purchaseitem_set-__prefix__-quantity" class="form-control" id="id_purchaseitem_set-__prefix__-quantity" step="0.01" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-cost_price">Cost price:</label>
+                        <input type="number" name="purchaseitem_set-__prefix__-cost_price" class="form-control" id="id_purchaseitem_set-__prefix__-cost_price" step="0.01" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-selling_price">Selling price:</label>
+                        <input type="number" name="purchaseitem_set-__prefix__-selling_price" class="form-control" id="id_purchaseitem_set-__prefix__-selling_price" step="0.01" min="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-lot_number">Lot number:</label>
+                        <input type="text" name="purchaseitem_set-__prefix__-lot_number" class="form-control" id="id_purchaseitem_set-__prefix__-lot_number">
+                    </div>
+                    <div class="form-group">
+                        <label for="id_purchaseitem_set-__prefix__-expiry_date">Expiry date:</label>
+                        <input type="date" name="purchaseitem_set-__prefix__-expiry_date" class="form-control" id="id_purchaseitem_set-__prefix__-expiry_date">
+                    </div>
+                    <input type="checkbox" name="purchaseitem_set-__prefix__-DELETE" id="id_purchaseitem_set-__prefix__-DELETE">
+                    <label for="id_purchaseitem_set-__prefix__-DELETE">Remove</label>
+                </div>
+            `;
+
+            $('#add-item').click(function() {
+                addForm('purchaseitem_set', emptyFormHtml);
+            });
+        });
+    </script>
+{% endblock %}

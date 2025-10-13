@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports Dashboard{% endblock %}
+
+{% block content %}
+    <h1>Reports Dashboard</h1>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Daily Sales</div>
+                <div class="card-body">
+                    <h5 class="card-title">Total Sales Today: GHS {{ daily_sales|floatformat:2 }}</h5>
+                    <p class="card-text">View a detailed breakdown of today's sales.</p>
+                    <a href="{% url 'reports:daily-sales-report' %}" class="btn btn-light">View Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">Low Stock Alert</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ low_stock_count }} Items Low on Stock</h5>
+                    <p class="card-text">See which medicines need reordering soon.</p>
+                    <a href="{% url 'reports:low-stock-report' %}" class="btn btn-light">View Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-danger mb-3">
+                <div class="card-header">Near Expiry Alert</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ near_expiry_count }} Items Near Expiry</h5>
+                    <p class="card-text">Identify medicines expiring within 60 days.</p>
+                    <a href="{% url 'reports:near-expiry-report' %}" class="btn btn-light">View Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Stock Summary</div>
+                <div class="card-body">
+                    <p class="card-text">Get an overview of your current inventory levels and valuation.</p>
+                    <a href="{% url 'reports:stock-summary-report' %}" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header">Purchase History</div>
+                <div class="card-body">
+                    <p class="card-text">Review past purchases from suppliers.</p>
+                    <a href="{% url 'reports:purchase-history-report' %}" class="btn btn-primary">View Report</a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

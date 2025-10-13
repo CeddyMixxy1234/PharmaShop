@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ medicine.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ medicine.name }}</h1>
+    <table class="table">
+        <tr>
+            <th>Brand</th>
+            <td>{{ medicine.brand }}</td>
+        </tr>
+        <tr>
+            <th>SKU</th>
+            <td>{{ medicine.sku }}</td>
+        </tr>
+        <tr>
+            <th>Dosage Strength</th>
+            <td>{{ medicine.dosage_strength }}</td>
+        </tr>
+        <tr>
+            <th>Form</th>
+            <td>{{ medicine.get_form_display }}</td>
+        </tr>
+        <tr>
+            <th>Pack Size</th>
+            <td>{{ medicine.pack_size }}</td>
+        </tr>
+        <tr>
+            <th>Barcode</th>
+            <td>{{ medicine.barcode|default_if_none:"" }}</td>
+        </tr>
+        <tr>
+            <th>Active</th>
+            <td>{{ medicine.is_active|yesno:"Yes,No" }}</td>
+        </tr>
+    </table>
+    <a href="{% url 'medicines:medicine-list' %}" class="btn btn-secondary">Back to List</a>
+{% endblock %}
