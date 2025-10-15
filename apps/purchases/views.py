@@ -13,7 +13,7 @@ from apps.accounts.mixins import AdminRequiredMixin, ManagerRequiredMixin
 
 from .models import Purchase, PurchaseItem
 from .forms import PurchaseForm, PurchaseImportForm, PurchaseItemFormSet
-from .services import create_purchase # Import the new service function
+from .services import create_purchase # ADDED THIS IMPORT
 from apps.suppliers.models import Supplier
 from apps.medicines.models import Medicine
 from apps.inventory.models import Inventory

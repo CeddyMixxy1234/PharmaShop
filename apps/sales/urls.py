@@ -5,7 +5,7 @@ from .views import (
     SaleCreateView,
     get_medicine_batches,
     sale_export_csv,
-    # Removed: sale_export_pdf,
+    SaleReceiptView, # Import the new view
 )
 
 app_name = 'sales'
@@ -16,5 +16,5 @@ urlpatterns = [
     path('new/', SaleCreateView.as_view(), name='sale-create'),
     path('ajax/get_batches/', get_medicine_batches, name='ajax_get_batches'),
     path('export-csv/', sale_export_csv, name='sale-export-csv'),
-    # Removed: path('export-pdf/', sale_export_pdf, name='sale-export-pdf'),
+    path('<int:pk>/receipt/', SaleReceiptView.as_view(), name='sale-receipt'), # New URL for sale receipt
 ]

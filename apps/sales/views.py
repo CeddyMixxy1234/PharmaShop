@@ -1,15 +1,13 @@
 import csv
 from io import TextIOWrapper
 from django.urls import reverse_lazy
-from django.views.generic import (
-    ListView, DetailView, View
-)
+from django.views.generic import ListView, DetailView, View
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import JsonResponse, HttpResponse
 from django.utils import timezone
-from django.db.models import Q, Sum # Import Q object and Sum for filtering
+from django.db.models import Q, Sum
 from django.contrib.auth.mixins import LoginRequiredMixin
 from apps.accounts.mixins import AdminRequiredMixin, ManagerRequiredMixin, CashierRequiredMixin
 
@@ -209,3 +207,13 @@ def sale_export_csv(request):
                 item.subtotal,
             ])
     return response
+
+class SaleReceiptView(LoginRequiredMixin, DetailView):
+    model = Sale
+    template_name = 'sales/sale_receipt.html'
+    context_object_name = 'sale'
+    pk_url_kwarg = 'pk' # Ensure the primary key is correctly picked up
+
+    def get_queryset(self):
+        # Prefetch related items to avoid N+1 queries in the template
+        return super().get_queryset().select_related('sold_by').prefetch_related('items__medicine', 'items__batch')
